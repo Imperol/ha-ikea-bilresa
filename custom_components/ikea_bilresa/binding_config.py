@@ -41,6 +41,7 @@ from .const import (
     CONF_STEP_CURVE,
     CONF_TARGET,
     CONF_TRANSITION,
+    CONF_TRIPLE_ACTION,
     CONF_TRIPLE_TARGET,
     DEFAULT_ACCELERATION,
     DEFAULT_BUTTON_RESPONSE,
@@ -61,6 +62,8 @@ from .const import (
     MODES,
     RAMP_DIRECTIONS,
     STEP_CURVES,
+    TRIPLE_ACTIONS,
+    TRIPLE_ADAPTIVE_WHITE,
     mode_supports_target,
 )
 from .panel_schema import BINDING_NUMBERS
@@ -87,6 +90,7 @@ BINDING_EDIT_FIELDS = (
     CONF_CLICK_TARGET,
     CONF_DOUBLE_ACTION,
     CONF_DOUBLE_TARGET,
+    CONF_TRIPLE_ACTION,
     CONF_TRIPLE_TARGET,
     CONF_HOLD_TARGET,
     CONF_HOLD_ACTION,
@@ -140,6 +144,7 @@ _WHEEL_SCHEMA = vol.Schema(
         vol.Optional(CONF_CLICK_TARGET): _ENTITY_ID,
         vol.Optional(CONF_DOUBLE_ACTION): vol.In(DOUBLE_ACTIONS),
         vol.Optional(CONF_DOUBLE_TARGET): _ENTITY_ID,
+        vol.Optional(CONF_TRIPLE_ACTION): vol.In(TRIPLE_ACTIONS),
         vol.Optional(CONF_TRIPLE_TARGET): _ENTITY_ID,
         vol.Optional(CONF_HOLD_TARGET): _ENTITY_ID,
         vol.Required(CONF_HOLD_ACTION, default=DEFAULT_HOLD_ACTION): vol.In(
@@ -242,13 +247,18 @@ def binding_errors(data: dict[str, Any]) -> dict[str, str]:
         if data[CONF_MIN_BRIGHTNESS] >= data[CONF_MAX_BRIGHTNESS]:
             errors[CONF_MAX_BRIGHTNESS] = "maximum_must_exceed_minimum"
     double_action = data.get(CONF_DOUBLE_ACTION, CLICK_TOGGLE)
+    triple_action = data.get(CONF_TRIPLE_ACTION, CLICK_TOGGLE)
     next_color = double_action == DOUBLE_NEXT_COLOR
+    adaptive_white = triple_action == TRIPLE_ADAPTIVE_WHITE
     if next_color and not data[CONF_TARGET].startswith("light."):
         errors[CONF_DOUBLE_ACTION] = "next_color_requires_light"
+    if adaptive_white and not data[CONF_TARGET].startswith("light."):
+        errors[CONF_TRIPLE_ACTION] = "adaptive_white_requires_light"
     has_multi_press = (
         next_color
+        or adaptive_white
         or (double_action == CLICK_TOGGLE and bool(data.get(CONF_DOUBLE_TARGET)))
-        or bool(data.get(CONF_TRIPLE_TARGET))
+        or (triple_action == CLICK_TOGGLE and bool(data.get(CONF_TRIPLE_TARGET)))
     )
     if data.get(CONF_BUTTON_RESPONSE) == BUTTON_RESPONSE_FAST and has_multi_press:
         errors[CONF_BUTTON_RESPONSE] = "fast_response_conflicts_with_multi_press"

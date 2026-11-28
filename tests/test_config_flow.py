@@ -41,6 +41,7 @@ from custom_components.ikea_bilresa.const import (
     CONF_STEP,
     CONF_TARGET,
     CONF_TRANSITION,
+    CONF_TRIPLE_ACTION,
     CONF_TRIPLE_TARGET,
     DOUBLE_NEXT_COLOR,
     HOLD_NONE,
@@ -53,6 +54,7 @@ from custom_components.ikea_bilresa.const import (
     ROLE_BUTTON,
     ROLE_SCROLL_UP,
     SUBENTRY_BINDING,
+    TRIPLE_ADAPTIVE_WHITE,
 )
 from custom_components.ikea_bilresa.model import (
     BilresaWheel,
@@ -211,6 +213,7 @@ def test_dual_button_schema_uses_real_endpoint_shape_and_hides_rotary_fields() -
         CONF_MIN_BRIGHTNESS,
         CONF_MAX_BRIGHTNESS,
         CONF_TRANSITION,
+        CONF_TRIPLE_ACTION,
         CONF_TRIPLE_TARGET,
         CONF_SCENES,
     }.isdisjoint(keys)
@@ -258,6 +261,7 @@ def test_wheel_schema_keeps_rotary_and_triple_press_options() -> None:
         CONF_MIN_BRIGHTNESS,
         CONF_MAX_BRIGHTNESS,
         CONF_TRANSITION,
+        CONF_TRIPLE_ACTION,
         CONF_TRIPLE_TARGET,
         CONF_SCENES,
     } <= keys
@@ -386,6 +390,20 @@ def test_next_color_requires_a_light_and_completed_presses() -> None:
         }
     ) == {
         CONF_DOUBLE_ACTION: "next_color_requires_light",
+        CONF_BUTTON_RESPONSE: "fast_response_conflicts_with_multi_press",
+    }
+
+
+def test_adaptive_white_requires_a_light_and_completed_presses() -> None:
+    assert BindingSubentryFlowHandler._validate_binding(
+        {
+            CONF_MODE: "volume",
+            CONF_TARGET: "media_player.speaker",
+            CONF_TRIPLE_ACTION: TRIPLE_ADAPTIVE_WHITE,
+            CONF_BUTTON_RESPONSE: BUTTON_RESPONSE_FAST,
+        }
+    ) == {
+        CONF_TRIPLE_ACTION: "adaptive_white_requires_light",
         CONF_BUTTON_RESPONSE: "fast_response_conflicts_with_multi_press",
     }
 

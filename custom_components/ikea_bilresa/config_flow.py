@@ -58,6 +58,7 @@ from .const import (
     CONF_STEP_CURVE,
     CONF_TARGET,
     CONF_TRANSITION,
+    CONF_TRIPLE_ACTION,
     CONF_TRIPLE_TARGET,
     CONF_URL,
     DEFAULT_ACCELERATION,
@@ -85,6 +86,7 @@ from .const import (
     STEP_CURVES,
     SUBENTRY_BINDING,
     TARGET_DOMAINS,
+    TRIPLE_ACTIONS,
 )
 from .device_link import resolve_matter_device
 from .matter_ws import MatterWSIncompatible, validate_server_info
@@ -678,6 +680,18 @@ class BindingSubentryFlowHandler(ConfigSubentryFlow):
                     options=DOUBLE_ACTIONS,
                     mode=selector.SelectSelectorMode.DROPDOWN,
                     translation_key="double_press_action",
+                )
+            )
+            fields[
+                vol.Required(
+                    CONF_TRIPLE_ACTION,
+                    default=defaults.get(CONF_TRIPLE_ACTION, CLICK_TOGGLE),
+                )
+            ] = selector.SelectSelector(
+                selector.SelectSelectorConfig(
+                    options=TRIPLE_ACTIONS,
+                    mode=selector.SelectSelectorMode.DROPDOWN,
+                    translation_key="triple_press_action",
                 )
             )
             fields[

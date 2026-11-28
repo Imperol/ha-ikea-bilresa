@@ -24,7 +24,7 @@ import time
 from typing import Any
 
 from homeassistant.components.light import ATTR_SUPPORTED_COLOR_MODES
-from homeassistant.components.light.const import COLOR_MODES_COLOR
+from homeassistant.components.light.const import COLOR_MODES_COLOR, ColorMode
 from homeassistant.const import ATTR_ENTITY_ID
 from homeassistant.core import HomeAssistant, State, callback
 from homeassistant.helpers.dispatcher import (
@@ -70,6 +70,7 @@ from .const import (
     CONF_STEP_CURVE,
     CONF_TARGET,
     CONF_TRANSITION,
+    CONF_TRIPLE_ACTION,
     CONF_TRIPLE_TARGET,
     DEFAULT_ACCELERATION,
     DEFAULT_BUTTON_RESPONSE,
@@ -108,6 +109,7 @@ from .const import (
     SIGNAL_CONNECTION,
     STEP_CURVE_PERCEPTUAL,
     SWITCH_EVENT_NAMES,
+    TRIPLE_ADAPTIVE_WHITE,
     mode_supports_target,
     signal_channel,
     signal_raw_button,
@@ -269,7 +271,11 @@ class LightBinding:
         self._double_next_color = double_action == DOUBLE_NEXT_COLOR
         self._double_hues: deque[float] = deque(maxlen=_COMMAND_HISTORY)
         self._last_double_color_at = 0.0
-        self._triple_target = data.get(CONF_TRIPLE_TARGET)
+        triple_action = data.get(CONF_TRIPLE_ACTION, CLICK_TOGGLE)
+        self._triple_target = (
+            data.get(CONF_TRIPLE_TARGET) if triple_action == CLICK_TOGGLE else None
+        )
+        self._triple_adaptive_white = triple_action == TRIPLE_ADAPTIVE_WHITE
         self._scenes: list[str] = list(data.get(CONF_SCENES) or [])
         self._scene_index = 0
         self._ramp_direction = data.get(CONF_RAMP_DIRECTION, DEFAULT_RAMP_DIRECTION)
@@ -313,6 +319,7 @@ class LightBinding:
             and self._double_target is None
             and not self._double_next_color
             and self._triple_target is None
+            and not self._triple_adaptive_white
             and self._hold_action == HOLD_NONE
         )
         if instant_requested and not self._instant_single:
@@ -321,7 +328,9 @@ class LightBinding:
                 "to remove multi-press and hold actions"
             )
         self._fast_single = (
-            button_response == BUTTON_RESPONSE_FAST and not self._double_next_color
+            button_response == BUTTON_RESPONSE_FAST
+            and not self._double_next_color
+            and not self._triple_adaptive_white
         )
         self._fast_press_started: float | None = None
         self._latency_trace_sequence = 0
@@ -477,7 +486,10 @@ class LightBinding:
                     else:
                         self._toggle(self._double_target)
                 elif action.presses == 3:
-                    self._toggle(self._triple_target)
+                    if self._triple_adaptive_white:
+                        self._apply_adaptive_white()
+                    else:
+                        self._toggle(self._triple_target)
                 else:
                     self._report_activity("skipped", reason="unsupported_press_count")
             elif action.type == ACTION_HOLD:
@@ -1281,7 +1293,7 @@ class LightBinding:
             self._double_hues.append(reported)
         before = self._double_hues[-1]
         hue = self._step_hue(before, 1, True)
-        if self._call_entity(
+        if self._call_entities(
             "light",
             "turn_on",
             self._target,
@@ -1293,6 +1305,51 @@ class LightBinding:
         ):
             self._double_hues.append(hue)
             self._last_double_color_at = now
+
+    @callback
+    def _apply_adaptive_white(self) -> None:
+        if self._lit_state() is None:
+            return
+
+        # Expand light groups so setting a color does not turn on unlit members.
+        pending = [self._target]
+        seen: set[str] = set()
+        lights: list[str] = []
+        while pending:
+            entity_id = pending.pop()
+            if entity_id in seen or not entity_id.startswith("light."):
+                continue
+            seen.add(entity_id)
+            state = self.hass.states.get(entity_id)
+            if state is None or state.state != "on":
+                continue
+            members = state.attributes.get(ATTR_ENTITY_ID)
+            if isinstance(members, (tuple, list)) and members:
+                pending.extend(reversed(members))
+            elif ColorMode.COLOR_TEMP in (
+                state.attributes.get(ATTR_SUPPORTED_COLOR_MODES) or ()
+            ):
+                lights.append(entity_id)
+        if not lights:
+            self._report_activity("skipped", reason="no_lit_white_temperature_targets")
+            return
+
+        sun = self.hass.states.get("sun.sun")
+        elevation = _as_float(sun.attributes.get("elevation")) if sun else None
+        # Match the previous automation: warm below civil twilight, cooler
+        # up to 30 degrees above the horizon, and warm if Sun is unavailable.
+        daylight = (
+            0.0 if elevation is None else min(1.0, max(0.0, (elevation + 4) / 34))
+        )
+        kelvin = round(2700 + 1800 * daylight)
+        self._double_hues.clear()
+        self._call_entities(
+            "light",
+            "turn_on",
+            lights,
+            data={ATTR_COLOR_TEMP_KELVIN: kelvin, ATTR_TRANSITION: 1},
+            result={"kind": "adaptive_white", "kelvin": kelvin, "target": self._target},
+        )
 
     @callback
     def _rotate_volume(self, notches: int, up: bool) -> bool:
@@ -1449,7 +1506,7 @@ class LightBinding:
     def _single_press(self) -> None:
         if self._scenes:
             scene = self._scenes[self._scene_index]
-            if self._call_entity(
+            if self._call_entities(
                 "scene",
                 "turn_on",
                 scene,
@@ -1470,7 +1527,7 @@ class LightBinding:
         if self._click_target is None:
             self._report_activity("skipped", reason="target_not_configured")
             return
-        self._call_entity(
+        self._call_entities(
             "homeassistant",
             service,
             self._click_target,
@@ -1484,7 +1541,7 @@ class LightBinding:
     @callback
     def _toggle(self, target: str | None) -> None:
         if target:
-            self._call_entity(
+            self._call_entities(
                 "homeassistant",
                 "toggle",
                 target,
@@ -1599,16 +1656,16 @@ class LightBinding:
         )
 
     @callback
-    def _call_entity(
+    def _call_entities(
         self,
         domain: str,
         service: str,
-        entity_id: str,
+        entity_id: str | list[str],
         *,
         data: dict[str, Any] | None = None,
         result: dict[str, Any],
     ) -> bool:
-        if self._available_state(entity_id) is None:
+        if isinstance(entity_id, str) and self._available_state(entity_id) is None:
             self._report_activity("skipped", result=result, reason="target_unavailable")
             return False
         if entity_id == self._click_target:

@@ -691,14 +691,6 @@ def test_advanced_keeps_only_set_once_options_and_pairs_the_limits() -> None:
     assert minimum < maximum < acceleration
 
 
-def test_triple_press_target_takes_a_whole_row() -> None:
-    """Triple press chooses only a target, so no half row is left."""
-    form = _binding_form_source()
-
-    declaration = form.split('"triple_press_target"', 1)[1].split("      ),", 1)[0]
-    assert "wide: true" in declaration
-
-
 def test_an_empty_wheel_short_press_target_says_what_it_falls_back_to() -> None:
     """The ledger reports the rotation target, so the field must agree.
 

@@ -1,5 +1,30 @@
 # Project status and agent handoff
 
+## Fork feature: Adaptive white on triple press (2026-11-28)
+
+Version `0.6.1+nextcolor.3` adds **Adaptive white** to the wheel's triple-press
+selector, channel summary, and Live Test. It uses the rotation target and
+sets only its lit, color-temperature capable members to white, with a
+one-second transition and the same 2700–4500 K sun-based range as the
+previous Home Assistant automation. Stored triple-press toggle bindings
+remain compatible.
+
+The changes cover the binding runtime, shared validation, native config flow,
+panel editor and summary, English and Czech strings, and tests.
+
+- `.venv/bin/python -m pytest -q` passed all 506 tests with localhost access.
+- `node --check custom_components/ikea_bilresa/frontend/ikea_bilresa_panel.js`
+  and `node --test tests/panel_frontend.test.mjs tests/iconset_frontend.test.mjs`
+  passed, including all 48 frontend tests.
+- Ruff formatting and lint, `.venv/bin/python -m compileall -q custom_components tests`,
+  translation and manifest JSON parsing, and `git diff --check` passed.
+  Mypy reported only the two previously verified baseline errors.
+- Hosted CI, deployment, and physical checks are pending.
+
+Next action after deployment approval is to enable **Adaptive white** on
+Channel 1 and disable the old automation after the new binding saves, so
+one physical triple press produces one light action.
+
 ## Fork feature: minimum brightness fade (2026-11-28)
 
 Version `0.6.1+nextcolor.2` adds **Minimum brightness fade** to wheel bindings.

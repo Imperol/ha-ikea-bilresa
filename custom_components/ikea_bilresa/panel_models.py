@@ -50,6 +50,7 @@ from .const import (
     CONF_RAMP_DIRECTION,
     CONF_SCENES,
     CONF_TARGET,
+    CONF_TRIPLE_ACTION,
     CONF_TRIPLE_TARGET,
     DEFAULT_CLICK_ACTION,
     DEFAULT_HOLD_ACTION,
@@ -70,6 +71,7 @@ from .const import (
     ROLE_BUTTON,
     SUBENTRY_BINDING,
     SUBENTRY_WHEEL,
+    TRIPLE_ADAPTIVE_WHITE,
 )
 from .device_link import WheelAvailability, resolve_matter_device, wheel_availability
 from .model import BilresaWheel
@@ -433,7 +435,14 @@ def _wheel_gesture_summaries(
     if double_action == DOUBLE_NEXT_COLOR:
         double_target = target
         double_action_key = "action_next_color"
-    triple_target = data.get(CONF_TRIPLE_TARGET)
+    triple_action = data.get(CONF_TRIPLE_ACTION, CLICK_TOGGLE)
+    triple_target = (
+        data.get(CONF_TRIPLE_TARGET) if triple_action == CLICK_TOGGLE else None
+    )
+    triple_action_key = "action_toggle" if triple_target else "action_none"
+    if triple_action == TRIPLE_ADAPTIVE_WHITE:
+        triple_target = target
+        triple_action_key = "action_adaptive_white"
     hold_target = data.get(CONF_HOLD_TARGET)
     hold_action = data.get(CONF_HOLD_ACTION, DEFAULT_HOLD_ACTION)
     scenes = list(data.get(CONF_SCENES) or [])
@@ -498,7 +507,7 @@ def _wheel_gesture_summaries(
                 hass,
                 language,
                 "triple_press",
-                "action_toggle" if triple_target else "action_none",
+                triple_action_key,
                 triple_target,
             ),
         )

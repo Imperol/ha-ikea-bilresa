@@ -11,6 +11,8 @@ and this project adheres to [Semantic Versioning 2.0.0](https://semver.org/spec/
 - Wheel channels can use **Next color** on a double press. It advances the
   rotation light or light group by one hue step at its current brightness.
 - Brightness rotation can use a minimum fade time, including on single notches.
+- Wheel channels can use **Adaptive white** on a triple press. It sets the
+  lit rotation target to a white tone based on the sun's elevation.
 
 ## [0.6.1] - 2026-10-24
 

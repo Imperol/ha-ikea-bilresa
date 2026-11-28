@@ -40,6 +40,8 @@ from custom_components.ikea_bilresa.const import (
     CONF_STEP_CURVE,
     CONF_TARGET,
     CONF_TRANSITION,
+    CONF_TRIPLE_ACTION,
+    CONF_TRIPLE_TARGET,
     DIRECTION_DOWN,
     DIRECTION_UP,
     DOUBLE_NEXT_COLOR,
@@ -50,6 +52,7 @@ from custom_components.ikea_bilresa.const import (
     RAMP_DIRECTION_DOWN,
     RAMP_DIRECTION_UP,
     ROLE_SCROLL_DOWN,
+    TRIPLE_ADAPTIVE_WHITE,
 )
 from custom_components.ikea_bilresa.engine import GestureEngine, WheelAction
 from custom_components.ikea_bilresa.model import BilresaWheel, SwitchEndpoint
@@ -450,6 +453,61 @@ def test_missing_response_policy_preserves_completion_aware_behavior(
     binding._handle_action(_action(ACTION_PRESS, presses=1))
 
     binding._single_press.assert_called_once()
+
+
+@pytest.mark.parametrize(("elevation", "kelvin"), [(-10, 2700), (13, 3600), (35, 4500)])
+def test_adaptive_white_keeps_brightness_and_unlit_members(
+    monkeypatch, elevation, kelvin
+) -> None:
+    binding, _, _ = _binding(
+        monkeypatch,
+        **{
+            CONF_TRIPLE_ACTION: TRIPLE_ADAPTIVE_WHITE,
+            CONF_TRIPLE_TARGET: "switch.old",
+            CONF_TARGET: "light.group",
+        },
+    )
+    binding._single_press = Mock()
+    home = {
+        "light.group": SimpleNamespace(
+            state="on",
+            attributes={"entity_id": ["light.lit", "light.off", "light.dim_only"]},
+        ),
+        "light.lit": SimpleNamespace(
+            state="on", attributes={"supported_color_modes": ["color_temp", "xy"]}
+        ),
+        "light.off": SimpleNamespace(
+            state="off", attributes={"supported_color_modes": ["color_temp"]}
+        ),
+        "light.dim_only": SimpleNamespace(
+            state="on", attributes={"supported_color_modes": ["brightness"]}
+        ),
+        "sun.sun": SimpleNamespace(attributes={"elevation": elevation}),
+    }
+    binding.hass.states.get.side_effect = home.get
+    binding._handle_raw_button("short_release")
+    binding._handle_action(_action(ACTION_PRESS, presses=3))
+
+    binding._single_press.assert_not_called()
+    binding.hass.services.async_call.assert_called_once_with(
+        "light",
+        "turn_on",
+        {
+            "entity_id": ["light.lit"],
+            "color_temp_kelvin": kelvin,
+            "transition": 1,
+        },
+        blocking=False,
+    )
+
+
+def test_existing_triple_press_still_toggles_its_target(monkeypatch) -> None:
+    binding, _, _ = _binding(monkeypatch, **{CONF_TRIPLE_TARGET: "switch.old"})
+    binding._toggle = Mock()
+
+    binding._handle_action(_action(ACTION_PRESS, presses=3))
+
+    binding._toggle.assert_called_once_with("switch.old")
 
 
 def test_double_press_advances_rotation_group_without_changing_brightness(

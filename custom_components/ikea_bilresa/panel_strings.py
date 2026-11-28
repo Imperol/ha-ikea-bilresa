@@ -222,7 +222,12 @@ STRINGS: dict[str, dict[str, str]] = {
             "Advances the rotation target by one color step. "
             "Requires multi-press recognition."
         ),
+        "field_triple_action": "Triple press",
         "field_triple_target": "Triple press toggles",
+        "field_adaptive_white_help": (
+            "Sets the lit rotation target to a white tone based on the sun. "
+            "Requires multi-press recognition."
+        ),
         "field_hold_action": "Hold",
         "field_hold_target": "Hold target",
         "field_ramp_direction": "Hold ramp direction",
@@ -295,6 +300,9 @@ STRINGS: dict[str, dict[str, str]] = {
         "validation_next_color_requires_light": (
             "Choose a light or light group as the rotation target."
         ),
+        "validation_adaptive_white_requires_light": (
+            "Choose a light or light group as the rotation target."
+        ),
         "validation_maximum_must_exceed_minimum": (
             "Maximum brightness must be greater than minimum brightness."
         ),
@@ -315,6 +323,7 @@ STRINGS: dict[str, dict[str, str]] = {
         "binding_gesture_release": "Release",
         "action_toggle": "Toggle",
         "action_next_color": "Next color",
+        "action_adaptive_white": "Adaptive white",
         "action_turn_on": "Turn on",
         "action_turn_off": "Turn off",
         "action_none": "No action",
@@ -388,6 +397,7 @@ STRINGS: dict[str, dict[str, str]] = {
         "result_kind_value": "Value",
         "result_scene": "Scene {position}/{total} · {target}",
         "result_entity_action": "{action} · {target}",
+        "result_adaptive_white": "Adaptive white · {kelvin} K",
         "result_ramp_stopped": "Hold ramp stopped",
         "result_fast_press_complete": "Single press dispatched immediately",
         "service_toggle": "Toggle",
@@ -654,7 +664,12 @@ STRINGS: dict[str, dict[str, str]] = {
         "field_next_color_help": (
             "Posune barvu cíle otáčení o jeden krok. Vyžaduje rozpoznávání více stisků."
         ),
+        "field_triple_action": "Trojitý stisk",
         "field_triple_target": "Trojitý stisk přepne",
+        "field_adaptive_white_help": (
+            "Nastaví rozsvícenému cíli otáčení odstín bílé podle polohy slunce. "
+            "Vyžaduje rozpoznávání více stisků."
+        ),
         "field_hold_action": "Podržení",
         "field_hold_target": "Cíl podržení",
         "field_ramp_direction": "Směr plynulé změny při podržení",
@@ -726,6 +741,9 @@ STRINGS: dict[str, dict[str, str]] = {
         "validation_next_color_requires_light": (
             "Jako cíl otáčení vyberte světlo nebo skupinu světel."
         ),
+        "validation_adaptive_white_requires_light": (
+            "Jako cíl otáčení vyberte světlo nebo skupinu světel."
+        ),
         "validation_maximum_must_exceed_minimum": (
             "Maximální jas musí být vyšší než minimální jas."
         ),
@@ -746,6 +764,7 @@ STRINGS: dict[str, dict[str, str]] = {
         "binding_gesture_release": "Uvolnění",
         "action_toggle": "Přepnout",
         "action_next_color": "Další barva",
+        "action_adaptive_white": "Adaptivní bílá",
         "action_turn_on": "Zapnout",
         "action_turn_off": "Vypnout",
         "action_none": "Bez akce",
@@ -819,6 +838,7 @@ STRINGS: dict[str, dict[str, str]] = {
         "result_kind_value": "Hodnota",
         "result_scene": "Scéna {position}/{total} · {target}",
         "result_entity_action": "{action} · {target}",
+        "result_adaptive_white": "Adaptivní bílá · {kelvin} K",
         "result_ramp_stopped": "Plynulá změna byla zastavena",
         "result_fast_press_complete": ("Jednoduchý stisk byl odeslán okamžitě"),
         "service_toggle": "Přepnout",

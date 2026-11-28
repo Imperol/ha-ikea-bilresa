@@ -546,12 +546,18 @@ test("a new binding defaults to the linear step curve", () => {
   assert.equal(panel._editorData.step_curve, "linear");
 });
 
-test("the wheel double-press editor keeps toggle targets and offers Next color", () => {
+test("the wheel multi-press editor retains toggle targets and offers light actions", () => {
   const panel = newPanel();
   const wheel = { variant: "wheel", key: "wheel-a" };
   const channel = {
     channel: 1,
-    binding: { data: { target: "light.group", double_press_target: "switch.old" } },
+    binding: {
+      data: {
+        target: "light.group",
+        double_press_target: "switch.old",
+        triple_press_target: "switch.other",
+      },
+    },
   };
   const fields = new Map();
   const fakeElement = () => ({
@@ -575,13 +581,19 @@ test("the wheel double-press editor keeps toggle targets and offers Next color",
     assert.equal(fields.get("double_press_action").settings.defaultValue, "toggle");
     assert.ok(fields.get("double_press_action").options.some(({ value }) => value === "next_color"));
     assert.ok(fields.has("double_press_target"));
+    assert.equal(fields.get("triple_press_action").settings.defaultValue, "toggle");
+    assert.ok(fields.get("triple_press_action").options.some(({ value }) => value === "adaptive_white"));
+    assert.ok(fields.has("triple_press_target"));
 
     fields.clear();
     panel._editorData.double_press_action = "next_color";
+    panel._editorData.triple_press_action = "adaptive_white";
     panel._bindingForm(wheel, channel);
     assert.ok(fields.has("target"));
     assert.ok(!fields.has("double_press_target"));
+    assert.ok(!fields.has("triple_press_target"));
     assert.equal(panel._editorData.double_press_target, "switch.old");
+    assert.equal(panel._editorData.triple_press_target, "switch.other");
   } finally {
     globalThis.document = previous;
   }

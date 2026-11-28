@@ -3019,14 +3019,34 @@ class IkeaBilresaPanel extends HTMLElement {
       );
     }
     if (!isButton) {
+      const defaultTripleAction = this._editorData.triple_press_target ? "toggle" : "none";
+      const tripleAction = this._editorData.triple_press_action ?? defaultTripleAction;
       button.appendChild(
-        this._entityField(
-          "triple_press_target",
-          this._t("field_triple_target"),
-          pressDomains,
-          { optional: true, wide: true },
+        this._selectField(
+          "triple_press_action",
+          this._t("field_triple_action"),
+          [
+            { value: "none", label: this._t("action_none") },
+            { value: "toggle", label: this._t("click_toggle") },
+            { value: "adaptive_white", label: this._t("action_adaptive_white") },
+          ],
+          {
+            defaultValue: defaultTripleAction,
+            wide: tripleAction !== "toggle",
+            help: tripleAction === "adaptive_white" ? this._t("field_adaptive_white_help") : undefined,
+          },
         ),
       );
+      if (tripleAction === "toggle") {
+        button.appendChild(
+          this._entityField(
+            "triple_press_target",
+            this._t("field_triple_target"),
+            pressDomains,
+            { optional: true },
+          ),
+        );
+      }
     }
     button.appendChild(
       this._selectField(
@@ -3830,6 +3850,9 @@ class IkeaBilresaPanel extends HTMLElement {
         total: result.total,
         target: result.target,
       });
+    }
+    if (result.kind === "adaptive_white") {
+      return this._t("result_adaptive_white", { kelvin: result.kelvin });
     }
     if (result.kind === "entity_action") {
       return this._t("result_entity_action", {

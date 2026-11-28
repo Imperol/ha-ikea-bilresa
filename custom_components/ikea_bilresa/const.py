@@ -174,6 +174,7 @@ CONF_BUTTON_RESPONSE = "button_response"
 CONF_CLICK_TARGET = "click_target"
 CONF_DOUBLE_ACTION = "double_press_action"
 CONF_DOUBLE_TARGET = "double_press_target"
+CONF_TRIPLE_ACTION = "triple_press_action"
 CONF_TRIPLE_TARGET = "triple_press_target"
 CONF_HOLD_TARGET = "hold_target"
 CONF_HOLD_ACTION = "hold_action"
@@ -304,6 +305,8 @@ CLICK_NONE = "none"
 CLICK_ACTIONS = [CLICK_TOGGLE, CLICK_ON, CLICK_OFF, CLICK_NONE]
 DOUBLE_NEXT_COLOR = "next_color"
 DOUBLE_ACTIONS = [CLICK_NONE, CLICK_TOGGLE, DOUBLE_NEXT_COLOR]
+TRIPLE_ADAPTIVE_WHITE = "adaptive_white"
+TRIPLE_ACTIONS = [CLICK_NONE, CLICK_TOGGLE, TRIPLE_ADAPTIVE_WHITE]
 
 # Sensible fallback white-temperature range (Kelvin) if a light doesn't report it.
 FALLBACK_MIN_KELVIN = 2000

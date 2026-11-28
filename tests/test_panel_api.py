@@ -21,6 +21,7 @@ from custom_components.ikea_bilresa.const import (
     CONF_NODE_ID,
     CONF_STEP,
     CONF_TARGET,
+    CONF_TRIPLE_ACTION,
     DOMAIN,
     DOUBLE_NEXT_COLOR,
     EVENT_BILRESA,
@@ -29,6 +30,7 @@ from custom_components.ikea_bilresa.const import (
     SIGNAL_WHEELS_UPDATED,
     SUBENTRY_BINDING,
     SUBENTRY_WHEEL,
+    TRIPLE_ADAPTIVE_WHITE,
 )
 from custom_components.ikea_bilresa.model import BilresaWheel, SwitchEndpoint
 from custom_components.ikea_bilresa.panel_api import (
@@ -530,6 +532,7 @@ def test_binding_save_creates_only_normalized_subentry(monkeypatch) -> None:
                 CONF_DOUBLE_ACTION: DOUBLE_NEXT_COLOR,
                 CONF_DOUBLE_TARGET: "switch.previous_action",
                 CONF_MIN_BRIGHTNESS_TRANSITION: 0.4,
+                CONF_TRIPLE_ACTION: TRIPLE_ADAPTIVE_WHITE,
             },
         },
     )
@@ -541,6 +544,7 @@ def test_binding_save_creates_only_normalized_subentry(monkeypatch) -> None:
     assert result["binding"]["data"][CONF_DOUBLE_ACTION] == DOUBLE_NEXT_COLOR
     assert result["binding"]["data"][CONF_TARGET] == "light.office"
     assert result["binding"]["data"][CONF_MIN_BRIGHTNESS_TRANSITION] == 0.4
+    assert result["binding"]["data"][CONF_TRIPLE_ACTION] == TRIPLE_ADAPTIVE_WHITE
     hass.config_entries.async_add_subentry.assert_called_once()
 
 
