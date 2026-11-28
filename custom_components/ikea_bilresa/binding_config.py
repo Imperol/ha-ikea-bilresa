@@ -19,11 +19,13 @@ from .const import (
     BUTTON_RESPONSES,
     CLICK_ACTIONS,
     CLICK_NONE,
+    CLICK_TOGGLE,
     CONF_ACCELERATION,
     CONF_BUTTON_RESPONSE,
     CONF_CHANNEL,
     CONF_CLICK_ACTION,
     CONF_CLICK_TARGET,
+    CONF_DOUBLE_ACTION,
     CONF_DOUBLE_TARGET,
     CONF_ENDPOINT,
     CONF_HOLD_ACTION,
@@ -50,6 +52,8 @@ from .const import (
     DEFAULT_STEP,
     DEFAULT_STEP_CURVE,
     DEFAULT_TRANSITION,
+    DOUBLE_ACTIONS,
+    DOUBLE_NEXT_COLOR,
     HOLD_ACTIONS,
     HOLD_NONE,
     HOLD_RAMP,
@@ -80,6 +84,7 @@ BINDING_EDIT_FIELDS = (
     CONF_CLICK_ACTION,
     CONF_BUTTON_RESPONSE,
     CONF_CLICK_TARGET,
+    CONF_DOUBLE_ACTION,
     CONF_DOUBLE_TARGET,
     CONF_TRIPLE_TARGET,
     CONF_HOLD_TARGET,
@@ -128,6 +133,7 @@ _WHEEL_SCHEMA = vol.Schema(
             BUTTON_RESPONSES
         ),
         vol.Optional(CONF_CLICK_TARGET): _ENTITY_ID,
+        vol.Optional(CONF_DOUBLE_ACTION): vol.In(DOUBLE_ACTIONS),
         vol.Optional(CONF_DOUBLE_TARGET): _ENTITY_ID,
         vol.Optional(CONF_TRIPLE_TARGET): _ENTITY_ID,
         vol.Optional(CONF_HOLD_TARGET): _ENTITY_ID,
@@ -230,12 +236,19 @@ def binding_errors(data: dict[str, Any]) -> dict[str, str]:
             errors[CONF_TARGET] = "mode_target_mismatch"
         if data[CONF_MIN_BRIGHTNESS] >= data[CONF_MAX_BRIGHTNESS]:
             errors[CONF_MAX_BRIGHTNESS] = "maximum_must_exceed_minimum"
-    if data.get(CONF_BUTTON_RESPONSE) == BUTTON_RESPONSE_FAST and (
-        data.get(CONF_DOUBLE_TARGET) or data.get(CONF_TRIPLE_TARGET)
-    ):
+    double_action = data.get(CONF_DOUBLE_ACTION, CLICK_TOGGLE)
+    next_color = double_action == DOUBLE_NEXT_COLOR
+    if next_color and not data[CONF_TARGET].startswith("light."):
+        errors[CONF_DOUBLE_ACTION] = "next_color_requires_light"
+    has_multi_press = (
+        next_color
+        or (double_action == CLICK_TOGGLE and bool(data.get(CONF_DOUBLE_TARGET)))
+        or bool(data.get(CONF_TRIPLE_TARGET))
+    )
+    if data.get(CONF_BUTTON_RESPONSE) == BUTTON_RESPONSE_FAST and has_multi_press:
         errors[CONF_BUTTON_RESPONSE] = "fast_response_conflicts_with_multi_press"
     if data.get(CONF_BUTTON_RESPONSE) == BUTTON_RESPONSE_INSTANT:
-        if data.get(CONF_DOUBLE_TARGET) or data.get(CONF_TRIPLE_TARGET):
+        if has_multi_press:
             errors[CONF_BUTTON_RESPONSE] = "instant_response_conflicts_with_multi_press"
         elif data.get(CONF_HOLD_ACTION) != HOLD_NONE:
             errors[CONF_BUTTON_RESPONSE] = "instant_response_conflicts_with_hold"

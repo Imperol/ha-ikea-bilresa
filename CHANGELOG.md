@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning 2.0.0](https://semver.org/spec/
 
 ## [Unreleased]
 
+### Added
+- Wheel channels can use **Next color** on a double press. It advances the
+  rotation light or light group by one hue step at its current brightness.
+
 ## [0.6.1] - 2026-10-24
 
 A fix release on top of 0.6.0. The redesigned panel that was published as

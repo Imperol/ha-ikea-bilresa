@@ -546,6 +546,47 @@ test("a new binding defaults to the linear step curve", () => {
   assert.equal(panel._editorData.step_curve, "linear");
 });
 
+test("the wheel double-press editor keeps toggle targets and offers Next color", () => {
+  const panel = newPanel();
+  const wheel = { variant: "wheel", key: "wheel-a" };
+  const channel = {
+    channel: 1,
+    binding: { data: { target: "light.group", double_press_target: "switch.old" } },
+  };
+  const fields = new Map();
+  const fakeElement = () => ({
+    dataset: {},
+    appendChild() {},
+    setAttribute() {},
+    addEventListener() {},
+  });
+  const previous = globalThis.document;
+  globalThis.document = { createElement: fakeElement };
+  panel._formSection = fakeElement;
+  panel._numberField = fakeElement;
+  panel._scenesField = fakeElement;
+  panel._entityField = (field) => fields.set(field, {});
+  panel._selectField = (field, label, options, settings) =>
+    fields.set(field, { label, options, settings });
+
+  try {
+    panel._startEditor(wheel, channel);
+    panel._bindingForm(wheel, channel);
+    assert.equal(fields.get("double_press_action").settings.defaultValue, "toggle");
+    assert.ok(fields.get("double_press_action").options.some(({ value }) => value === "next_color"));
+    assert.ok(fields.has("double_press_target"));
+
+    fields.clear();
+    panel._editorData.double_press_action = "next_color";
+    panel._bindingForm(wheel, channel);
+    assert.ok(fields.has("target"));
+    assert.ok(!fields.has("double_press_target"));
+    assert.equal(panel._editorData.double_press_target, "switch.old");
+  } finally {
+    globalThis.document = previous;
+  }
+});
+
 test("the step curve is a set-once option, not a rotation field", async () => {
   // PANEL_DESIGN.md: the disclosure keeps genuinely set-once options only.
   const { readFileSync } = await import("node:fs");

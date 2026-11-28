@@ -23,6 +23,8 @@ import logging
 import time
 from typing import Any
 
+from homeassistant.components.light import ATTR_SUPPORTED_COLOR_MODES
+from homeassistant.components.light.const import COLOR_MODES_COLOR
 from homeassistant.const import ATTR_ENTITY_ID
 from homeassistant.core import HomeAssistant, State, callback
 from homeassistant.helpers.dispatcher import (
@@ -46,11 +48,13 @@ from .const import (
     CLICK_NONE,
     CLICK_OFF,
     CLICK_ON,
+    CLICK_TOGGLE,
     CONF_ACCELERATION,
     CONF_BUTTON_RESPONSE,
     CONF_CHANNEL,
     CONF_CLICK_ACTION,
     CONF_CLICK_TARGET,
+    CONF_DOUBLE_ACTION,
     CONF_DOUBLE_TARGET,
     CONF_ENDPOINT,
     CONF_HOLD_ACTION,
@@ -78,6 +82,7 @@ from .const import (
     DEFAULT_STEP_CURVE,
     DEFAULT_TRANSITION,
     DIRECTION_UP,
+    DOUBLE_NEXT_COLOR,
     EVT_INITIAL_PRESS,
     EVT_MULTI_PRESS_COMPLETE,
     EVT_SHORT_RELEASE,
@@ -253,7 +258,13 @@ class LightBinding:
         self._transition = float(data.get(CONF_TRANSITION, DEFAULT_TRANSITION))
         self._click = data.get(CONF_CLICK_ACTION, DEFAULT_CLICK_ACTION)
         self._click_target: str | None = data.get(CONF_CLICK_TARGET) or self._target
-        self._double_target = data.get(CONF_DOUBLE_TARGET)
+        double_action = data.get(CONF_DOUBLE_ACTION, CLICK_TOGGLE)
+        self._double_target = (
+            data.get(CONF_DOUBLE_TARGET) if double_action == CLICK_TOGGLE else None
+        )
+        self._double_next_color = double_action == DOUBLE_NEXT_COLOR
+        self._double_hues: deque[float] = deque(maxlen=_COMMAND_HISTORY)
+        self._last_double_color_at = 0.0
         self._triple_target = data.get(CONF_TRIPLE_TARGET)
         self._scenes: list[str] = list(data.get(CONF_SCENES) or [])
         self._scene_index = 0
@@ -296,6 +307,7 @@ class LightBinding:
         self._instant_single = (
             instant_requested
             and self._double_target is None
+            and not self._double_next_color
             and self._triple_target is None
             and self._hold_action == HOLD_NONE
         )
@@ -304,7 +316,9 @@ class LightBinding:
                 "Disabling ambiguous BILRESA Instant response; use validation "
                 "to remove multi-press and hold actions"
             )
-        self._fast_single = button_response == BUTTON_RESPONSE_FAST
+        self._fast_single = (
+            button_response == BUTTON_RESPONSE_FAST and not self._double_next_color
+        )
         self._fast_press_started: float | None = None
         self._latency_trace_sequence = 0
         self._latency_trace_started_at: float | None = None
@@ -454,7 +468,10 @@ class LightBinding:
                 if action.presses == 1:
                     self._single_press()
                 elif action.presses == 2:
-                    self._toggle(self._double_target)
+                    if self._double_next_color:
+                        self._advance_color()
+                    else:
+                        self._toggle(self._double_target)
                 elif action.presses == 3:
                     self._toggle(self._triple_target)
                 else:
@@ -485,6 +502,7 @@ class LightBinding:
         self._forget_target("matter_connection_change")
         # Across a reconnect nothing is known about where the target got to.
         self._commanded.clear()
+        self._double_hues.clear()
         self._last_reported = None
         self._cancel_pending_command()
         self._command_authoritative_until = 0.0
@@ -503,6 +521,8 @@ class LightBinding:
         if self._click_target == self._target:
             self._handle_latency_target_state_change(event)
         new_state = event.data.get("new_state")
+        if new_state is None or new_state.state != "on":
+            self._double_hues.clear()
         # An input row: a replay needs the target's own reports, with their
         # timing, to reproduce what the binding was reacting to.
         if self._trace.enabled:
@@ -1209,6 +1229,7 @@ class LightBinding:
 
     @callback
     def _rotate_color(self, notches: int, up: bool) -> bool:
+        self._double_hues.clear()
         state = self._lit_state()
         if state is None:
             return False
@@ -1216,7 +1237,7 @@ class LightBinding:
         if hs_color:
             self._saturation = float(hs_color[1])
         tracked = self._resync(hs_color[0] if hs_color else None, 0.0)
-        hue = (tracked + self._delta(self._step, 360, notches, up)) % 360
+        hue = self._step_hue(tracked, notches, up)
         self._set_target(hue, 360)
         self._call(
             "light",
@@ -1228,6 +1249,45 @@ class LightBinding:
             result=self._value_result("hue", round(tracked, 1), round(hue, 1), "°"),
         )
         return True
+
+    def _step_hue(self, hue: float, notches: int, up: bool) -> float:
+        return (hue + self._delta(self._step, 360, notches, up)) % 360
+
+    @callback
+    def _advance_color(self) -> None:
+        state = self._lit_state()
+        if state is None:
+            return
+        if COLOR_MODES_COLOR.isdisjoint(
+            state.attributes.get(ATTR_SUPPORTED_COLOR_MODES) or ()
+        ):
+            self._report_activity("skipped", reason="target_lacks_color")
+            return
+
+        reported, saturation = state.attributes.get(ATTR_HS_COLOR) or (0.0, 100.0)
+        now = time.monotonic()
+        # A burst of presses may outrun light reports. Accept recent echoes
+        # with a degree of rounding tolerance and keep hue separate from dimming.
+        if now - self._last_double_color_at > _RESYNC_AFTER or not any(
+            abs((reported - previous + 180) % 360 - 180) <= 1
+            for previous in self._double_hues
+        ):
+            self._double_hues.clear()
+            self._double_hues.append(reported)
+        before = self._double_hues[-1]
+        hue = self._step_hue(before, 1, True)
+        if self._call_entity(
+            "light",
+            "turn_on",
+            self._target,
+            data={
+                ATTR_HS_COLOR: [round(hue, 1) % 360, saturation or 100.0],
+                ATTR_TRANSITION: self._smoothing_transition(1),
+            },
+            result=self._value_result("hue", round(before, 1), round(hue, 1), "°"),
+        ):
+            self._double_hues.append(hue)
+            self._last_double_color_at = now
 
     @callback
     def _rotate_volume(self, notches: int, up: bool) -> bool:
@@ -1540,6 +1600,7 @@ class LightBinding:
         service: str,
         entity_id: str,
         *,
+        data: dict[str, Any] | None = None,
         result: dict[str, Any],
     ) -> bool:
         if self._available_state(entity_id) is None:
@@ -1550,7 +1611,7 @@ class LightBinding:
         action = self._active_action
         self._report_activity("pending", result=result, action=action)
         service_call = self.hass.services.async_call(
-            domain, service, {ATTR_ENTITY_ID: entity_id}, blocking=False
+            domain, service, {ATTR_ENTITY_ID: entity_id, **(data or {})}, blocking=False
         )
         self.hass.async_create_task(
             self._async_dispatch_service(

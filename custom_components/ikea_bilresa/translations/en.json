@@ -51,6 +51,7 @@
             "click_action": "Button single-press action",
             "button_response": "Button response",
             "click_target": "Single-press target",
+            "double_press_action": "Double-press action",
             "double_press_target": "Double-press: toggle entity (optional)",
             "triple_press_target": "Triple-press: toggle entity (optional)",
             "hold_target": "Hold-action target",
@@ -89,6 +90,7 @@
             "click_action": "Button single-press action",
             "button_response": "Button response",
             "click_target": "Single-press target",
+            "double_press_action": "Double-press action",
             "double_press_target": "Double-press: toggle entity (optional)",
             "triple_press_target": "Triple-press: toggle entity (optional)",
             "hold_target": "Hold-action target",
@@ -105,11 +107,12 @@
         }
       },
       "error": {
-        "fast_response_conflicts_with_multi_press": "Fast response cannot be combined with a multi-press target. Remove that target or choose multi-press recognition.",
-        "instant_response_conflicts_with_multi_press": "Instant response cannot be combined with a multi-press target. Remove that target or choose multi-press recognition.",
+        "fast_response_conflicts_with_multi_press": "Fast response cannot be combined with a multi-press action. Disable that action or choose multi-press recognition.",
+        "instant_response_conflicts_with_multi_press": "Instant response cannot be combined with a multi-press action. Disable that action or choose multi-press recognition.",
         "instant_response_conflicts_with_hold": "Instant response cannot be combined with a separate hold action. Set hold to Do nothing or choose Fast release / Multi-press aware.",
         "mode_target_mismatch": "This target is not compatible with the selected scroll control. Choose a matching entity or change what scrolling controls.",
         "target_required": "Choose a target for this action, or set the action to Do nothing.",
+        "next_color_requires_light": "Choose a light or light group as the rotation target.",
         "ramp_requires_light": "Hold-to-ramp requires a light target."
       },
       "abort": {
@@ -124,6 +127,13 @@
         "on": "Turn on",
         "off": "Turn off",
         "none": "Do nothing"
+      }
+    },
+    "double_press_action": {
+      "options": {
+        "none": "Do nothing",
+        "toggle": "Toggle target",
+        "next_color": "Next color"
       }
     },
     "scroll_mode": {

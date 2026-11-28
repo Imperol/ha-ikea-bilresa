@@ -12,6 +12,8 @@ from custom_components.ikea_bilresa.const import (
     CONF_CHANNEL_ENABLED,
     CONF_CLICK_ACTION,
     CONF_CLICK_TARGET,
+    CONF_DOUBLE_ACTION,
+    CONF_DOUBLE_TARGET,
     CONF_ENDPOINT,
     CONF_HOLD_ACTION,
     CONF_MODE,
@@ -19,6 +21,7 @@ from custom_components.ikea_bilresa.const import (
     CONF_STEP,
     CONF_TARGET,
     DOMAIN,
+    DOUBLE_NEXT_COLOR,
     EVENT_BILRESA,
     SIGNAL_BINDINGS_UPDATED,
     SIGNAL_CONNECTION,
@@ -523,6 +526,8 @@ def test_binding_save_creates_only_normalized_subentry(monkeypatch) -> None:
             "data": {
                 CONF_TARGET: "light.office",
                 CONF_MODE: "brightness",
+                CONF_DOUBLE_ACTION: DOUBLE_NEXT_COLOR,
+                CONF_DOUBLE_TARGET: "switch.previous_action",
             },
         },
     )
@@ -531,6 +536,8 @@ def test_binding_save_creates_only_normalized_subentry(monkeypatch) -> None:
     assert result["ok"] is True
     assert dict(created["item"].data)[CONF_NODE_ID] == str(NODE_A)
     assert dict(created["item"].data)[CONF_CHANNEL] == "1"
+    assert result["binding"]["data"][CONF_DOUBLE_ACTION] == DOUBLE_NEXT_COLOR
+    assert result["binding"]["data"][CONF_TARGET] == "light.office"
     hass.config_entries.async_add_subentry.assert_called_once()
 
 

@@ -1,5 +1,36 @@
 # Project status and agent handoff
 
+## Fork feature: Next color on double press (2026-11-28)
+
+The fork branch is based on upstream `v0.6.1` (`514811a`). The integration
+reports version `0.6.1+nextcolor.1` so Home Assistant loads the updated panel.
+The wheel editor and native binding form offer **Next color**. The gesture
+advances the selected rotation light by one hue step at its current brightness.
+It waits for a completed double press and uses the existing group behavior
+when the target is a light group. The integration keeps the previous toggle
+target available if the user switches back to **Toggle target**.
+
+The change covers the binding runtime, shared validation, native config flow,
+panel JavaScript and summary, and English and Czech labels. Tests cover the
+panel picker, save path, old bindings, hue wraparound, delayed state reports,
+and off or non-color lights.
+
+- `.venv/bin/python -m pytest -q` passed all 497 tests with localhost access.
+- `node --check custom_components/ikea_bilresa/frontend/ikea_bilresa_panel.js`
+  passed. `node --test tests/panel_frontend.test.mjs tests/iconset_frontend.test.mjs`
+  passed all 48 tests.
+- `.venv/bin/ruff format --check custom_components tests`,
+  `.venv/bin/ruff check custom_components tests`,
+  `.venv/bin/python -m compileall -q custom_components tests`, and
+  `git diff --check` passed. The manifest and all three translation catalogs
+  parsed with `.venv/bin/python -m json.tool`.
+- `.venv/bin/mypy custom_components/ikea_bilresa` reported the same two
+  errors as the baseline with the same toolchain, in `device_link.py:256`
+  and `legacy_triggers.py:68`.
+- GitHub CI, deployment, and physical hardware validation are pending.
+  The next step is to test this branch on an installed BILRESA with a
+  color-capable light group.
+
 **Current snapshot — reviewed 2026-10-24**
 
 - **Latest stable release:** [`v0.6.1`](https://github.com/Vituhlos/ha-ikea-bilresa/releases/tag/v0.6.1), 2026-10-24: 0.6.0 plus the fix that makes the panel follow each user's language (PR #10). Before that, [`v0.6.0`](https://github.com/Vituhlos/ha-ikea-bilresa/releases/tag/v0.6.0), 2026-10-18.

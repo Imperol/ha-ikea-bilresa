@@ -211,7 +211,12 @@ STRINGS: dict[str, dict[str, str]] = {
         # Double and triple press have no action of their own: they always
         # toggle. The label says so, so the field is not read as a half-set
         # pair beside short press and hold, which do choose an action.
+        "field_double_action": "Double press",
         "field_double_target": "Double press toggles",
+        "field_next_color_help": (
+            "Advances the rotation target by one color step. "
+            "Requires multi-press recognition."
+        ),
         "field_triple_target": "Triple press toggles",
         "field_hold_action": "Hold",
         "field_hold_target": "Hold target",
@@ -282,6 +287,9 @@ STRINGS: dict[str, dict[str, str]] = {
         "validation_mode_target_mismatch": (
             "The selected rotation mode cannot control this entity."
         ),
+        "validation_next_color_requires_light": (
+            "Choose a light or light group as the rotation target."
+        ),
         "validation_maximum_must_exceed_minimum": (
             "Maximum brightness must be greater than minimum brightness."
         ),
@@ -301,6 +309,7 @@ STRINGS: dict[str, dict[str, str]] = {
         "binding_gesture_hold": "Hold",
         "binding_gesture_release": "Release",
         "action_toggle": "Toggle",
+        "action_next_color": "Next color",
         "action_turn_on": "Turn on",
         "action_turn_off": "Turn off",
         "action_none": "No action",
@@ -630,7 +639,11 @@ STRINGS: dict[str, dict[str, str]] = {
         "field_click_action": "Krátký stisk",
         "field_click_target": "Cíl krátkého stisku",
         "field_button_response": "Odezva tlačítka",
+        "field_double_action": "Dvojitý stisk",
         "field_double_target": "Dvojitý stisk přepne",
+        "field_next_color_help": (
+            "Posune barvu cíle otáčení o jeden krok. Vyžaduje rozpoznávání více stisků."
+        ),
         "field_triple_target": "Trojitý stisk přepne",
         "field_hold_action": "Podržení",
         "field_hold_target": "Cíl podržení",
@@ -700,6 +713,9 @@ STRINGS: dict[str, dict[str, str]] = {
         "validation_mode_target_mismatch": (
             "Vybraný režim otáčení nemůže ovládat tuto entitu."
         ),
+        "validation_next_color_requires_light": (
+            "Jako cíl otáčení vyberte světlo nebo skupinu světel."
+        ),
         "validation_maximum_must_exceed_minimum": (
             "Maximální jas musí být vyšší než minimální jas."
         ),
@@ -719,6 +735,7 @@ STRINGS: dict[str, dict[str, str]] = {
         "binding_gesture_hold": "Podržení",
         "binding_gesture_release": "Uvolnění",
         "action_toggle": "Přepnout",
+        "action_next_color": "Další barva",
         "action_turn_on": "Zapnout",
         "action_turn_off": "Vypnout",
         "action_none": "Bez akce",

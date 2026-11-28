@@ -40,6 +40,7 @@ from .const import (
     CONF_CHANNEL,
     CONF_CLICK_ACTION,
     CONF_CLICK_TARGET,
+    CONF_DOUBLE_ACTION,
     CONF_DOUBLE_TARGET,
     CONF_ENDPOINT,
     CONF_HOLD_ACTION,
@@ -54,6 +55,7 @@ from .const import (
     DEFAULT_HOLD_ACTION,
     DEFAULT_MODE,
     DOMAIN,
+    DOUBLE_NEXT_COLOR,
     HOLD_NONE,
     HOLD_RAMP,
     HOLD_TOGGLE,
@@ -423,7 +425,14 @@ def _wheel_gesture_summaries(
     """
     target = data.get(CONF_TARGET)
     click_target = data.get(CONF_CLICK_TARGET) or target
-    double_target = data.get(CONF_DOUBLE_TARGET)
+    double_action = data.get(CONF_DOUBLE_ACTION, CLICK_TOGGLE)
+    double_target = (
+        data.get(CONF_DOUBLE_TARGET) if double_action == CLICK_TOGGLE else None
+    )
+    double_action_key = "action_toggle" if double_target else "action_none"
+    if double_action == DOUBLE_NEXT_COLOR:
+        double_target = target
+        double_action_key = "action_next_color"
     triple_target = data.get(CONF_TRIPLE_TARGET)
     hold_target = data.get(CONF_HOLD_TARGET)
     hold_action = data.get(CONF_HOLD_ACTION, DEFAULT_HOLD_ACTION)
@@ -482,7 +491,7 @@ def _wheel_gesture_summaries(
                 hass,
                 language,
                 "double_press",
-                "action_toggle" if double_target else "action_none",
+                double_action_key,
                 double_target,
             ),
             _gesture_summary(

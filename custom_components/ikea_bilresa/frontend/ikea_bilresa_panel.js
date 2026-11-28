@@ -2523,10 +2523,10 @@ class IkeaBilresaPanel extends HTMLElement {
     return select;
   }
 
-  _selectField(name, label, options, { help, wide = false } = {}) {
+  _selectField(name, label, options, { defaultValue = "", help, wide = false } = {}) {
     const wrap = this._field(wide);
     const id = this._fieldId(name);
-    const value = this._editorData[name] ?? "";
+    const value = this._editorData[name] ?? defaultValue;
     const onChange = (next) => {
       this._editorData[name] = next || undefined;
       this._editorChanged(name);
@@ -2977,16 +2977,36 @@ class IkeaBilresaPanel extends HTMLElement {
       );
     }
     if (!isButton) button.appendChild(this._scenesField());
-    // Double and triple press take a target but never an action, so each owns
-    // a full row instead of leaving a hole where an action select would be.
-    button.appendChild(
-      this._entityField(
-        "double_press_target",
-        this._t("field_double_target"),
-        pressDomains,
-        { optional: true, wide: true },
-      ),
-    );
+    const defaultDoubleAction = this._editorData.double_press_target ? "toggle" : "none";
+    const doubleAction = this._editorData.double_press_action ?? defaultDoubleAction;
+    if (!isButton) {
+      button.appendChild(
+        this._selectField(
+          "double_press_action",
+          this._t("field_double_action"),
+          [
+            { value: "none", label: this._t("action_none") },
+            { value: "toggle", label: this._t("click_toggle") },
+            { value: "next_color", label: this._t("action_next_color") },
+          ],
+          {
+            defaultValue: defaultDoubleAction,
+            wide: doubleAction !== "toggle",
+            help: doubleAction === "next_color" ? this._t("field_next_color_help") : undefined,
+          },
+        ),
+      );
+    }
+    if (isButton || doubleAction === "toggle") {
+      button.appendChild(
+        this._entityField(
+          "double_press_target",
+          this._t("field_double_target"),
+          pressDomains,
+          { optional: true, wide: isButton },
+        ),
+      );
+    }
     if (!isButton) {
       button.appendChild(
         this._entityField(

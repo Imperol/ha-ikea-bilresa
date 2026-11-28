@@ -27,6 +27,7 @@ from custom_components.ikea_bilresa.const import (
     CONF_CLICK_ACTION,
     CONF_CLICK_TARGET,
     CONF_COPY_FROM,
+    CONF_DOUBLE_ACTION,
     CONF_DOUBLE_TARGET,
     CONF_ENDPOINT,
     CONF_HOLD_ACTION,
@@ -41,6 +42,7 @@ from custom_components.ikea_bilresa.const import (
     CONF_TARGET,
     CONF_TRANSITION,
     CONF_TRIPLE_TARGET,
+    DOUBLE_NEXT_COLOR,
     HOLD_NONE,
     HOLD_RAMP,
     MODE_BRIGHTNESS,
@@ -372,6 +374,20 @@ def test_fast_response_rejects_configured_multi_press_target() -> None:
             CONF_TARGET: "light.test",
         }
     ) == {CONF_BUTTON_RESPONSE: "fast_response_conflicts_with_multi_press"}
+
+
+def test_next_color_requires_a_light_and_completed_presses() -> None:
+    assert BindingSubentryFlowHandler._validate_binding(
+        {
+            CONF_MODE: "volume",
+            CONF_TARGET: "media_player.speaker",
+            CONF_DOUBLE_ACTION: DOUBLE_NEXT_COLOR,
+            CONF_BUTTON_RESPONSE: BUTTON_RESPONSE_FAST,
+        }
+    ) == {
+        CONF_DOUBLE_ACTION: "next_color_requires_light",
+        CONF_BUTTON_RESPONSE: "fast_response_conflicts_with_multi_press",
+    }
 
 
 def test_multi_press_response_accepts_configured_multi_press_target() -> None:

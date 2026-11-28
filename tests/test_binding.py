@@ -26,6 +26,7 @@ from custom_components.ikea_bilresa.const import (
     CONF_BUTTON_RESPONSE,
     CONF_CHANNEL,
     CONF_CLICK_TARGET,
+    CONF_DOUBLE_ACTION,
     CONF_DOUBLE_TARGET,
     CONF_ENDPOINT,
     CONF_HOLD_ACTION,
@@ -40,6 +41,7 @@ from custom_components.ikea_bilresa.const import (
     CONF_TRANSITION,
     DIRECTION_DOWN,
     DIRECTION_UP,
+    DOUBLE_NEXT_COLOR,
     HOLD_NONE,
     HOLD_RAMP,
     MODE_COLOR_TEMP,
@@ -447,6 +449,61 @@ def test_missing_response_policy_preserves_completion_aware_behavior(
     binding._handle_action(_action(ACTION_PRESS, presses=1))
 
     binding._single_press.assert_called_once()
+
+
+def test_double_press_advances_rotation_group_without_changing_brightness(
+    monkeypatch,
+) -> None:
+    binding, _, _ = _binding(
+        monkeypatch,
+        **{
+            CONF_DOUBLE_ACTION: DOUBLE_NEXT_COLOR,
+            CONF_DOUBLE_TARGET: "switch.old_double_target",
+            CONF_TARGET: "light.living_room_group",
+        },
+    )
+    binding._single_press = Mock()
+    binding._tracked = 128
+    state = binding.hass.states.get.return_value
+    state.attributes.update(hs_color=(355.0, 70.0), supported_color_modes=["xy"])
+    double_press = _action(ACTION_PRESS, presses=2)
+
+    binding._handle_raw_button("short_release")
+    binding._handle_action(double_press)
+    binding._handle_action(double_press)
+    # A colour change from elsewhere supersedes our queued hue.
+    state.attributes["hs_color"] = (180.0, 45.0)
+    binding._handle_action(double_press)
+
+    calls = binding.hass.services.async_call.call_args_list
+    assert [call.args[:2] for call in calls] == [("light", "turn_on")] * 3
+    assert [call.args[2] for call in calls] == [
+        {
+            "entity_id": "light.living_room_group",
+            "hs_color": [hue, saturation],
+            "transition": 0.0,
+        }
+        for hue, saturation in [(5.8, 70.0), (16.6, 70.0), (190.8, 45.0)]
+    ]
+    assert binding._tracked == 128
+    binding._single_press.assert_not_called()
+
+
+@pytest.mark.parametrize(
+    ("power", "modes"),
+    [("off", ["hs"]), ("unavailable", ["hs"]), ("on", ["color_temp"])],
+)
+def test_double_press_skips_off_unavailable_or_non_color_light(
+    monkeypatch, power, modes
+) -> None:
+    binding, _, _ = _binding(monkeypatch, **{CONF_DOUBLE_ACTION: DOUBLE_NEXT_COLOR})
+    state = binding.hass.states.get.return_value
+    state.state = power
+    state.attributes["supported_color_modes"] = modes
+
+    binding._handle_action(_action(ACTION_PRESS, presses=2))
+
+    binding.hass.services.async_call.assert_not_called()
 
 
 def test_connection_change_clears_fast_press_guard(monkeypatch) -> None:

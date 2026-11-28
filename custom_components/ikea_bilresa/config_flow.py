@@ -34,6 +34,7 @@ from .const import (
     BUTTON_RESPONSES,
     CLICK_ACTIONS,
     CLICK_NONE,
+    CLICK_TOGGLE,
     CONF_ACCELERATION,
     CONF_BINDING_PROFILE,
     CONF_BUTTON_RESPONSE,
@@ -41,6 +42,7 @@ from .const import (
     CONF_CLICK_ACTION,
     CONF_CLICK_TARGET,
     CONF_COPY_FROM,
+    CONF_DOUBLE_ACTION,
     CONF_DOUBLE_TARGET,
     CONF_ENDPOINT,
     CONF_HOLD_ACTION,
@@ -70,6 +72,7 @@ from .const import (
     DEFAULT_STEP_CURVE,
     DEFAULT_TRANSITION,
     DOMAIN,
+    DOUBLE_ACTIONS,
     HOLD_ACTIONS,
     MODE_BRIGHTNESS,
     MODE_COVER,
@@ -652,6 +655,18 @@ class BindingSubentryFlowHandler(ConfigSubentryFlow):
             ),
         }
         if wheel:
+            fields[
+                vol.Required(
+                    CONF_DOUBLE_ACTION,
+                    default=defaults.get(CONF_DOUBLE_ACTION, CLICK_TOGGLE),
+                )
+            ] = selector.SelectSelector(
+                selector.SelectSelectorConfig(
+                    options=DOUBLE_ACTIONS,
+                    mode=selector.SelectSelectorMode.DROPDOWN,
+                    translation_key="double_press_action",
+                )
+            )
             fields[
                 vol.Optional(
                     CONF_TRIPLE_TARGET,
