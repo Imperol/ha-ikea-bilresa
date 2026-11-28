@@ -49,6 +49,7 @@ from .const import (
     CONF_HOLD_TARGET,
     CONF_MAX_BRIGHTNESS,
     CONF_MIN_BRIGHTNESS,
+    CONF_MIN_BRIGHTNESS_TRANSITION,
     CONF_MODE,
     CONF_NODE_ID,
     CONF_RAMP_DIRECTION,
@@ -546,6 +547,18 @@ class BindingSubentryFlowHandler(ConfigSubentryFlow):
                 vol.Required(
                     CONF_TRANSITION,
                     default=defaults.get(CONF_TRANSITION, DEFAULT_TRANSITION),
+                ): selector.NumberSelector(
+                    selector.NumberSelectorConfig(
+                        min=0,
+                        max=5,
+                        step=0.1,
+                        mode=selector.NumberSelectorMode.SLIDER,
+                        unit_of_measurement="s",
+                    )
+                ),
+                vol.Optional(
+                    CONF_MIN_BRIGHTNESS_TRANSITION,
+                    default=defaults.get(CONF_MIN_BRIGHTNESS_TRANSITION, 0),
                 ): selector.NumberSelector(
                     selector.NumberSelectorConfig(
                         min=0,

@@ -9,6 +9,7 @@ from custom_components.ikea_bilresa.const import (
     CONF_ACCELERATION,
     CONF_MAX_BRIGHTNESS,
     CONF_MIN_BRIGHTNESS,
+    CONF_MIN_BRIGHTNESS_TRANSITION,
     CONF_STEP,
     CONF_TRANSITION,
     MODES,
@@ -25,6 +26,7 @@ def test_every_numeric_binding_field_is_described() -> None:
         CONF_STEP,
         CONF_ACCELERATION,
         CONF_MIN_BRIGHTNESS,
+        CONF_MIN_BRIGHTNESS_TRANSITION,
         CONF_MAX_BRIGHTNESS,
         CONF_TRANSITION,
     }

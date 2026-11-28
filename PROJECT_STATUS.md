@@ -1,5 +1,28 @@
 # Project status and agent handoff
 
+## Fork feature: minimum brightness fade (2026-11-28)
+
+Version `0.6.1+nextcolor.2` adds **Minimum brightness fade** to wheel bindings.
+Brightness rotation uses the longer of this setting and the existing batch
+fade. The default is 0 s. Hold ramps and color steps use their original timing.
+The change covers shared binding validation, the native form, the panel and
+its English and Czech strings, and tests for service payloads and persistence.
+
+- `.venv/bin/python -m pytest -q` passed all 502 tests with localhost access.
+- `node --check custom_components/ikea_bilresa/frontend/ikea_bilresa_panel.js`
+  passed. `node --test tests/panel_frontend.test.mjs tests/iconset_frontend.test.mjs`
+  passed all 48 tests.
+- `.venv/bin/ruff format --check custom_components tests`,
+  `.venv/bin/ruff check custom_components tests`,
+  `.venv/bin/python -m compileall -q custom_components tests`, and
+  `git diff --check` passed. The manifest and all three translation catalogs
+  parsed with `.venv/bin/python -m json.tool`.
+- `.venv/bin/mypy custom_components/ikea_bilresa` still reports the two
+  upstream errors noted below. Hosted CI and hardware checks are pending.
+
+The next step is to install the update on Home Assistant and try 0.4 s on
+Channel 1 with a single notch, steady turning, and a change in direction.
+
 ## Fork feature: Next color on double press (2026-11-28)
 
 The fork branch is based on upstream `v0.6.1` (`514811a`). The integration

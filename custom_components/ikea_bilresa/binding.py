@@ -61,6 +61,7 @@ from .const import (
     CONF_HOLD_TARGET,
     CONF_MAX_BRIGHTNESS,
     CONF_MIN_BRIGHTNESS,
+    CONF_MIN_BRIGHTNESS_TRANSITION,
     CONF_MODE,
     CONF_NODE_ID,
     CONF_RAMP_DIRECTION,
@@ -256,6 +257,9 @@ class LightBinding:
             float(data.get(CONF_MAX_BRIGHTNESS, DEFAULT_MAX_BRIGHTNESS))
         )
         self._transition = float(data.get(CONF_TRANSITION, DEFAULT_TRANSITION))
+        self._min_brightness_transition = float(
+            data.get(CONF_MIN_BRIGHTNESS_TRANSITION, 0)
+        )
         self._click = data.get(CONF_CLICK_ACTION, DEFAULT_CLICK_ACTION)
         self._click_target: str | None = data.get(CONF_CLICK_TARGET) or self._target
         double_action = data.get(CONF_DOUBLE_ACTION, CLICK_TOGGLE)
@@ -1128,12 +1132,9 @@ class LightBinding:
     def _smoothing_transition(self, notches: int) -> float:
         """Return the service transition for one batch of decoded notches.
 
-        A single notch is never smoothed. The eager first notch of a gesture
-        is the whole point of the RC.5 optimization, and hold-to-ramp steps
-        one notch at a time, so both stay immediate however this is
-        configured. Larger batches are the firmware bundling a fast rotation
-        into one jump; they are spread proportionally to their size, up to
-        the configured transition. Zero disables smoothing entirely.
+        Batch smoothing alone leaves single notches immediate. Larger batches
+        are spread proportionally to their size, up to the configured duration.
+        Brightness rotation may separately set a minimum duration.
 
         The configured value is used as given. A transition longer than the
         roughly 0.5-second spacing between batches will be interrupted by the
@@ -1156,6 +1157,10 @@ class LightBinding:
             self._report_activity("skipped", reason="light_already_off")
             return False  # don't switch a light on by scrolling down
 
+        transition = self._smoothing_transition(notches)
+        if not self._ramp_active:
+            transition = max(transition, self._min_brightness_transition)
+
         if not state_on and up:
             first_step = self._brightness_step(0, 1, True)
             start = max(self._min_units, first_step)
@@ -1170,7 +1175,7 @@ class LightBinding:
                 self._call(
                     "light",
                     "turn_off",
-                    {ATTR_TRANSITION: self._smoothing_transition(notches)},
+                    {ATTR_TRANSITION: transition},
                     result=self._value_result(
                         "brightness",
                         round(tracked / 255 * 100),
@@ -1192,7 +1197,7 @@ class LightBinding:
             "turn_on",
             {
                 ATTR_BRIGHTNESS: round(target),
-                ATTR_TRANSITION: self._smoothing_transition(notches),
+                ATTR_TRANSITION: transition,
             },
             before=round(tracked),
             after=round(target),

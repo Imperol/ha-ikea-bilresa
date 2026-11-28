@@ -48,6 +48,7 @@
             "min_brightness": "Minimální jas (%, 0 = otočením dolů lze vypnout)",
             "max_brightness": "Maximální jas (%)",
             "transition": "Vyhlazení velkých skoků (s)",
+            "min_brightness_transition": "Nejkratší přechod jasu (s)",
             "click_action": "Akce jednoduchého stisku",
             "button_response": "Odezva tlačítka",
             "click_target": "Cíl jednoduchého stisku",
@@ -62,7 +63,8 @@
           },
           "data_description": {
             "button_response": "Okamžitá odezva se spustí už při prvním stisku a vyžaduje vypnuté vícenásobné stisky i podržení. Rychlé uvolnění reaguje po prvním krátkém uvolnění. Rozpoznání více stisků počká na dokončené gesto. Veřejné události BILRESA zůstávají ve všech režimech plně rozpoznané.",
-            "transition": "Rychlé otáčení dorazí do Home Assistantu po dávkách cvaknutí. Jedno cvaknutí se použije vždy okamžitě, aby kolečko zůstalo svižné; větší dávka se rozloží nanejvýš na tuto dobu, úměrně své velikosti. 0 vyhlazení vypne.",
+            "transition": "Větší dávky kroků se plynule provedou až za tuto dobu podle velikosti dávky. Hodnota 0 vypne vyhlazení dávek.",
+            "min_brightness_transition": "Nejkratší přechod při změně jasu kolečkem, i o jeden krok. Při 0 s se jeden krok provede ihned.",
             "step_curve": "Pokud vám rychlé otáčení skáče, hlavně u spodního konce rozsahu, přepněte na percepční a zkuste to znovu. Ponechte lineární, pokud si lampa stmívání vyrovnává sama — korigovat dvakrát je horší než nekorigovat vůbec."
           }
         },
@@ -87,6 +89,7 @@
             "min_brightness": "Minimální jas (%, 0 = otočením dolů lze vypnout)",
             "max_brightness": "Maximální jas (%)",
             "transition": "Vyhlazení velkých skoků (s)",
+            "min_brightness_transition": "Nejkratší přechod jasu (s)",
             "click_action": "Akce jednoduchého stisku",
             "button_response": "Odezva tlačítka",
             "click_target": "Cíl jednoduchého stisku",
@@ -101,7 +104,8 @@
           },
           "data_description": {
             "button_response": "Okamžitá odezva se spustí už při prvním stisku a vyžaduje vypnuté vícenásobné stisky i podržení. Rychlé uvolnění reaguje po prvním krátkém uvolnění. Rozpoznání více stisků počká na dokončené gesto. Veřejné události BILRESA zůstávají ve všech režimech plně rozpoznané.",
-            "transition": "Rychlé otáčení dorazí do Home Assistantu po dávkách cvaknutí. Jedno cvaknutí se použije vždy okamžitě, aby kolečko zůstalo svižné; větší dávka se rozloží nanejvýš na tuto dobu, úměrně své velikosti. 0 vyhlazení vypne.",
+            "transition": "Větší dávky kroků se plynule provedou až za tuto dobu podle velikosti dávky. Hodnota 0 vypne vyhlazení dávek.",
+            "min_brightness_transition": "Nejkratší přechod při změně jasu kolečkem, i o jeden krok. Při 0 s se jeden krok provede ihned.",
             "step_curve": "Pokud vám rychlé otáčení skáče, hlavně u spodního konce rozsahu, přepněte na percepční a zkuste to znovu. Ponechte lineární, pokud si lampa stmívání vyrovnává sama — korigovat dvakrát je horší než nekorigovat vůbec."
           }
         }

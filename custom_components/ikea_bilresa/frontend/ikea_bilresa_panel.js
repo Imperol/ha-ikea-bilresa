@@ -44,6 +44,7 @@ const DEFAULT_BINDING = {
   min_brightness: 1,
   max_brightness: 100,
   transition: 1,
+  min_brightness_transition: 0,
   click_action: "toggle",
   button_response: "multi_press",
   hold_action: "toggle",
@@ -66,6 +67,7 @@ const FALLBACK_SCHEMA = {
     min_brightness: { min: 0, max: 50, step: 1, unit: "%" },
     max_brightness: { min: 1, max: 100, step: 1, unit: "%" },
     transition: { min: 0, max: 5, step: 0.1, unit: "s" },
+    min_brightness_transition: { min: 0, max: 5, step: 0.1, unit: "s" },
   },
   settings_numbers: {
     step: { min: 1, max: 25, step: 1, unit: null },
@@ -2943,6 +2945,15 @@ class IkeaBilresaPanel extends HTMLElement {
           help: this._t("field_transition_help"),
         }),
       );
+      if (this._editorData.mode === "brightness") {
+        rotation.appendChild(
+          this._numberField(
+            "min_brightness_transition",
+            this._t("field_min_brightness_transition"),
+            { wide: true, help: this._t("field_min_brightness_transition_help") },
+          ),
+        );
+      }
     }
 
     const button = this._formSection(

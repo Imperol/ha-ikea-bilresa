@@ -32,6 +32,7 @@ from custom_components.ikea_bilresa.const import (
     CONF_HOLD_ACTION,
     CONF_HOLD_TARGET,
     CONF_MIN_BRIGHTNESS,
+    CONF_MIN_BRIGHTNESS_TRANSITION,
     CONF_MODE,
     CONF_NODE_ID,
     CONF_RAMP_DIRECTION,
@@ -1082,13 +1083,39 @@ def _dispatched_transition(binding) -> float:
     return binding.hass.services.async_call.call_args.args[2]["transition"]
 
 
-def test_a_single_notch_is_never_smoothed(monkeypatch) -> None:
-    """The eager first notch must stay immediate at any configured value."""
+def test_batch_smoothing_alone_leaves_a_single_notch_immediate(monkeypatch) -> None:
     binding = _smoothing_binding(monkeypatch)
 
     binding._rotate_brightness(1, up=True)
 
     assert _dispatched_transition(binding) == 0.0
+
+
+@pytest.mark.parametrize(
+    ("notches", "expected"), [(1, 0.4), (2, 0.4), (_SMOOTHING_FULL_BATCH, 1.0)]
+)
+def test_wheel_brightness_respects_the_minimum_fade(
+    monkeypatch, notches, expected
+) -> None:
+    binding = _smoothing_binding(
+        monkeypatch, **{CONF_TRANSITION: 1.0, CONF_MIN_BRIGHTNESS_TRANSITION: 0.4}
+    )
+
+    binding._rotate_brightness(notches, up=True)
+
+    assert _dispatched_transition(binding) == expected
+
+
+def test_one_notch_at_zero_can_fade_the_light_off(monkeypatch) -> None:
+    binding = _smoothing_binding(
+        monkeypatch, **{CONF_MIN_BRIGHTNESS: 0, CONF_MIN_BRIGHTNESS_TRANSITION: 0.4}
+    )
+    binding.hass.states.get.return_value.attributes["brightness"] = 5
+
+    binding._rotate_brightness(1, up=False)
+
+    assert binding.hass.services.async_call.call_args.args[1] == "turn_off"
+    assert _dispatched_transition(binding) == 0.4
 
 
 def test_a_full_size_batch_receives_the_configured_transition(monkeypatch) -> None:
@@ -1127,7 +1154,7 @@ def test_zero_configured_transition_disables_smoothing(monkeypatch) -> None:
 
 def test_hold_to_ramp_steps_are_never_smoothed(monkeypatch) -> None:
     """Ramp ticks are one notch each, so the ramp keeps its own cadence."""
-    binding = _smoothing_binding(monkeypatch)
+    binding = _smoothing_binding(monkeypatch, **{CONF_MIN_BRIGHTNESS_TRANSITION: 0.4})
     del binding._rotate_by  # the shared helper mocks it; this test needs the real one
 
     binding._start_ramp()

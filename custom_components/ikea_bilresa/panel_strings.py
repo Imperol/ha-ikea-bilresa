@@ -203,6 +203,11 @@ STRINGS: dict[str, dict[str, str]] = {
         "ledger_unset": "Add an action: {gestures}",
         "ledger_then_release": "{hold}; on release: {release}",
         "field_transition": "Smoothing of large jumps",
+        "field_min_brightness_transition": "Minimum brightness fade",
+        "field_min_brightness_transition_help": (
+            "Sets the shortest fade for wheel dimming, even for one notch. "
+            "At 0 s a single notch is immediate."
+        ),
         "field_min_brightness": "Minimum brightness",
         "field_max_brightness": "Maximum brightness",
         "field_click_action": "Short press",
@@ -634,6 +639,11 @@ STRINGS: dict[str, dict[str, str]] = {
         "ledger_unset": "Přidat akci: {gestures}",
         "ledger_then_release": "{hold}; po uvolnění: {release}",
         "field_transition": "Vyhlazení velkých skoků",
+        "field_min_brightness_transition": "Nejkratší přechod jasu",
+        "field_min_brightness_transition_help": (
+            "Nastaví nejkratší přechod při změně jasu kolečkem, i o jeden krok. "
+            "Při 0 s se jeden krok provede ihned."
+        ),
         "field_min_brightness": "Minimální jas",
         "field_max_brightness": "Maximální jas",
         "field_click_action": "Krátký stisk",
