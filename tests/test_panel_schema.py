@@ -7,6 +7,7 @@ import voluptuous as vol
 
 from custom_components.ikea_bilresa.const import (
     CONF_ACCELERATION,
+    CONF_COLOR_PRESS_TRANSITION,
     CONF_MAX_BRIGHTNESS,
     CONF_MIN_BRIGHTNESS,
     CONF_MIN_BRIGHTNESS_TRANSITION,
@@ -25,6 +26,7 @@ def test_every_numeric_binding_field_is_described() -> None:
     assert set(BINDING_NUMBERS) == {
         CONF_STEP,
         CONF_ACCELERATION,
+        CONF_COLOR_PRESS_TRANSITION,
         CONF_MIN_BRIGHTNESS,
         CONF_MIN_BRIGHTNESS_TRANSITION,
         CONF_MAX_BRIGHTNESS,

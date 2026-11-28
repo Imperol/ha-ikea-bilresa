@@ -18,6 +18,7 @@ import voluptuous as vol
 
 from .const import (
     CONF_ACCELERATION,
+    CONF_COLOR_PRESS_TRANSITION,
     CONF_MAX_BRIGHTNESS,
     CONF_MIN_BRIGHTNESS,
     CONF_MIN_BRIGHTNESS_TRANSITION,
@@ -55,6 +56,7 @@ BINDING_NUMBERS: dict[str, NumberField] = {
     CONF_MAX_BRIGHTNESS: NumberField(1, 100, 1, "%"),
     CONF_TRANSITION: NumberField(0, 5, 0.1, "s"),
     CONF_MIN_BRIGHTNESS_TRANSITION: NumberField(0, 5, 0.1, "s"),
+    CONF_COLOR_PRESS_TRANSITION: NumberField(0, 5, 0.1, "s"),
 }
 
 # The dial is the 1-100 number entity each channel carries; its step is in the

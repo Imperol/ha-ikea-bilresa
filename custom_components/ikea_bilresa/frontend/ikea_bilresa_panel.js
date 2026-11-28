@@ -45,6 +45,7 @@ const DEFAULT_BINDING = {
   max_brightness: 100,
   transition: 1,
   min_brightness_transition: 0,
+  color_press_transition: 1,
   click_action: "toggle",
   button_response: "multi_press",
   hold_action: "toggle",
@@ -68,6 +69,7 @@ const FALLBACK_SCHEMA = {
     max_brightness: { min: 1, max: 100, step: 1, unit: "%" },
     transition: { min: 0, max: 5, step: 0.1, unit: "s" },
     min_brightness_transition: { min: 0, max: 5, step: 0.1, unit: "s" },
+    color_press_transition: { min: 0, max: 5, step: 0.1, unit: "s" },
   },
   settings_numbers: {
     step: { min: 1, max: 25, step: 1, unit: null },
@@ -3044,6 +3046,15 @@ class IkeaBilresaPanel extends HTMLElement {
             this._t("field_triple_target"),
             pressDomains,
             { optional: true },
+          ),
+        );
+      }
+      if (doubleAction === "next_color" || tripleAction === "adaptive_white") {
+        button.appendChild(
+          this._numberField(
+            "color_press_transition",
+            this._t("field_color_press_transition"),
+            { wide: true, help: this._t("field_color_press_transition_help") },
           ),
         );
       }

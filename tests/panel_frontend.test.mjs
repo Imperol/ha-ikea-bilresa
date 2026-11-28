@@ -569,7 +569,7 @@ test("the wheel multi-press editor retains toggle targets and offers light actio
   const previous = globalThis.document;
   globalThis.document = { createElement: fakeElement };
   panel._formSection = fakeElement;
-  panel._numberField = fakeElement;
+  panel._numberField = (field) => fields.set(field, {});
   panel._scenesField = fakeElement;
   panel._entityField = (field) => fields.set(field, {});
   panel._selectField = (field, label, options, settings) =>
@@ -584,6 +584,7 @@ test("the wheel multi-press editor retains toggle targets and offers light actio
     assert.equal(fields.get("triple_press_action").settings.defaultValue, "toggle");
     assert.ok(fields.get("triple_press_action").options.some(({ value }) => value === "adaptive_white"));
     assert.ok(fields.has("triple_press_target"));
+    assert.ok(!fields.has("color_press_transition"));
 
     fields.clear();
     panel._editorData.double_press_action = "next_color";
@@ -592,6 +593,7 @@ test("the wheel multi-press editor retains toggle targets and offers light actio
     assert.ok(fields.has("target"));
     assert.ok(!fields.has("double_press_target"));
     assert.ok(!fields.has("triple_press_target"));
+    assert.ok(fields.has("color_press_transition"));
     assert.equal(panel._editorData.double_press_target, "switch.old");
     assert.equal(panel._editorData.triple_press_target, "switch.other");
   } finally {

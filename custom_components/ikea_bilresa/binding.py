@@ -19,6 +19,7 @@ from __future__ import annotations
 from collections import deque
 from collections.abc import Awaitable, Callable
 from datetime import timedelta
+from itertools import pairwise
 import logging
 import time
 from typing import Any
@@ -54,6 +55,7 @@ from .const import (
     CONF_CHANNEL,
     CONF_CLICK_ACTION,
     CONF_CLICK_TARGET,
+    CONF_COLOR_PRESS_TRANSITION,
     CONF_DOUBLE_ACTION,
     CONF_DOUBLE_TARGET,
     CONF_ENDPOINT,
@@ -75,6 +77,7 @@ from .const import (
     DEFAULT_ACCELERATION,
     DEFAULT_BUTTON_RESPONSE,
     DEFAULT_CLICK_ACTION,
+    DEFAULT_COLOR_PRESS_TRANSITION,
     DEFAULT_HOLD_ACTION,
     DEFAULT_MAX_BRIGHTNESS,
     DEFAULT_MIN_BRIGHTNESS,
@@ -261,6 +264,9 @@ class LightBinding:
         self._transition = float(data.get(CONF_TRANSITION, DEFAULT_TRANSITION))
         self._min_brightness_transition = float(
             data.get(CONF_MIN_BRIGHTNESS_TRANSITION, 0)
+        )
+        self._color_press_transition = float(
+            data.get(CONF_COLOR_PRESS_TRANSITION, DEFAULT_COLOR_PRESS_TRANSITION)
         )
         self._click = data.get(CONF_CLICK_ACTION, DEFAULT_CLICK_ACTION)
         self._click_target: str | None = data.get(CONF_CLICK_TARGET) or self._target
@@ -1283,12 +1289,7 @@ class LightBinding:
 
         reported, saturation = state.attributes.get(ATTR_HS_COLOR) or (0.0, 100.0)
         now = time.monotonic()
-        # A burst of presses may outrun light reports. Accept recent echoes
-        # with a degree of rounding tolerance and keep hue separate from dimming.
-        if now - self._last_double_color_at > _RESYNC_AFTER or not any(
-            abs((reported - previous + 180) % 360 - 180) <= 1
-            for previous in self._double_hues
-        ):
+        if not self._is_double_color_echo(reported, now - self._last_double_color_at):
             self._double_hues.clear()
             self._double_hues.append(reported)
         before = self._double_hues[-1]
@@ -1299,12 +1300,32 @@ class LightBinding:
             self._target,
             data={
                 ATTR_HS_COLOR: [round(hue, 1) % 360, saturation or 100.0],
-                ATTR_TRANSITION: self._smoothing_transition(1),
+                ATTR_TRANSITION: self._color_press_transition,
             },
             result=self._value_result("hue", round(before, 1), round(hue, 1), "°"),
         ):
             self._double_hues.append(hue)
             self._last_double_color_at = now
+
+    def _is_double_color_echo(self, reported: float, elapsed: float) -> bool:
+        """Keep advancing from the requested hue when light reports lag."""
+        transition = self._color_press_transition + _STATE_ECHO_MARGIN
+        if elapsed > max(_RESYNC_AFTER, transition):
+            return False
+        if any(
+            abs((reported - previous + 180) % 360 - 180) <= 1
+            for previous in self._double_hues
+        ):
+            return True
+        # A fade can report a hue between requested steps, including across 0°.
+        return (
+            self._color_press_transition > 0
+            and elapsed <= transition
+            and any(
+                (reported - start) % 360 <= (end - start) % 360
+                for start, end in pairwise(self._double_hues)
+            )
+        )
 
     @callback
     def _apply_adaptive_white(self) -> None:
@@ -1347,7 +1368,10 @@ class LightBinding:
             "light",
             "turn_on",
             lights,
-            data={ATTR_COLOR_TEMP_KELVIN: kelvin, ATTR_TRANSITION: 1},
+            data={
+                ATTR_COLOR_TEMP_KELVIN: kelvin,
+                ATTR_TRANSITION: self._color_press_transition,
+            },
             result={"kind": "adaptive_white", "kelvin": kelvin, "target": self._target},
         )
 

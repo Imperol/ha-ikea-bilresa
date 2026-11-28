@@ -12,6 +12,7 @@ from custom_components.ikea_bilresa.const import (
     CONF_CHANNEL_ENABLED,
     CONF_CLICK_ACTION,
     CONF_CLICK_TARGET,
+    CONF_COLOR_PRESS_TRANSITION,
     CONF_DOUBLE_ACTION,
     CONF_DOUBLE_TARGET,
     CONF_ENDPOINT,
@@ -532,6 +533,7 @@ def test_binding_save_creates_only_normalized_subentry(monkeypatch) -> None:
                 CONF_DOUBLE_ACTION: DOUBLE_NEXT_COLOR,
                 CONF_DOUBLE_TARGET: "switch.previous_action",
                 CONF_MIN_BRIGHTNESS_TRANSITION: 0.4,
+                CONF_COLOR_PRESS_TRANSITION: 0.7,
                 CONF_TRIPLE_ACTION: TRIPLE_ADAPTIVE_WHITE,
             },
         },
@@ -544,6 +546,7 @@ def test_binding_save_creates_only_normalized_subentry(monkeypatch) -> None:
     assert result["binding"]["data"][CONF_DOUBLE_ACTION] == DOUBLE_NEXT_COLOR
     assert result["binding"]["data"][CONF_TARGET] == "light.office"
     assert result["binding"]["data"][CONF_MIN_BRIGHTNESS_TRANSITION] == 0.4
+    assert result["binding"]["data"][CONF_COLOR_PRESS_TRANSITION] == 0.7
     assert result["binding"]["data"][CONF_TRIPLE_ACTION] == TRIPLE_ADAPTIVE_WHITE
     hass.config_entries.async_add_subentry.assert_called_once()
 

@@ -41,6 +41,7 @@ from .const import (
     CONF_CHANNEL,
     CONF_CLICK_ACTION,
     CONF_CLICK_TARGET,
+    CONF_COLOR_PRESS_TRANSITION,
     CONF_COPY_FROM,
     CONF_DOUBLE_ACTION,
     CONF_DOUBLE_TARGET,
@@ -64,6 +65,7 @@ from .const import (
     DEFAULT_ACCELERATION,
     DEFAULT_BUTTON_RESPONSE,
     DEFAULT_CLICK_ACTION,
+    DEFAULT_COLOR_PRESS_TRANSITION,
     DEFAULT_HOLD_ACTION,
     DEFAULT_MATTER_URL,
     DEFAULT_MAX_BRIGHTNESS,
@@ -561,6 +563,20 @@ class BindingSubentryFlowHandler(ConfigSubentryFlow):
                 vol.Optional(
                     CONF_MIN_BRIGHTNESS_TRANSITION,
                     default=defaults.get(CONF_MIN_BRIGHTNESS_TRANSITION, 0),
+                ): selector.NumberSelector(
+                    selector.NumberSelectorConfig(
+                        min=0,
+                        max=5,
+                        step=0.1,
+                        mode=selector.NumberSelectorMode.SLIDER,
+                        unit_of_measurement="s",
+                    )
+                ),
+                vol.Optional(
+                    CONF_COLOR_PRESS_TRANSITION,
+                    default=defaults.get(
+                        CONF_COLOR_PRESS_TRANSITION, DEFAULT_COLOR_PRESS_TRANSITION
+                    ),
                 ): selector.NumberSelector(
                     selector.NumberSelectorConfig(
                         min=0,

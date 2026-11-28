@@ -49,6 +49,7 @@
             "max_brightness": "Maximální jas (%)",
             "transition": "Vyhlazení velkých skoků (s)",
             "min_brightness_transition": "Nejkratší přechod jasu (s)",
+            "color_press_transition": "Přechod barvy (s)",
             "click_action": "Akce jednoduchého stisku",
             "button_response": "Odezva tlačítka",
             "click_target": "Cíl jednoduchého stisku",
@@ -66,6 +67,7 @@
             "button_response": "Okamžitá odezva se spustí už při prvním stisku a vyžaduje vypnuté vícenásobné stisky i podržení. Rychlé uvolnění reaguje po prvním krátkém uvolnění. Rozpoznání více stisků počká na dokončené gesto. Veřejné události BILRESA zůstávají ve všech režimech plně rozpoznané.",
             "transition": "Větší dávky kroků se plynule provedou až za tuto dobu podle velikosti dávky. Hodnota 0 vypne vyhlazení dávek.",
             "min_brightness_transition": "Nejkratší přechod při změně jasu kolečkem, i o jeden krok. Při 0 s se jeden krok provede ihned.",
+            "color_press_transition": "Doba přechodu pro Další barvu a Adaptivní bílou. Při 0 s se barva změní ihned.",
             "step_curve": "Pokud vám rychlé otáčení skáče, hlavně u spodního konce rozsahu, přepněte na percepční a zkuste to znovu. Ponechte lineární, pokud si lampa stmívání vyrovnává sama — korigovat dvakrát je horší než nekorigovat vůbec."
           }
         },
@@ -91,6 +93,7 @@
             "max_brightness": "Maximální jas (%)",
             "transition": "Vyhlazení velkých skoků (s)",
             "min_brightness_transition": "Nejkratší přechod jasu (s)",
+            "color_press_transition": "Přechod barvy (s)",
             "click_action": "Akce jednoduchého stisku",
             "button_response": "Odezva tlačítka",
             "click_target": "Cíl jednoduchého stisku",
@@ -108,6 +111,7 @@
             "button_response": "Okamžitá odezva se spustí už při prvním stisku a vyžaduje vypnuté vícenásobné stisky i podržení. Rychlé uvolnění reaguje po prvním krátkém uvolnění. Rozpoznání více stisků počká na dokončené gesto. Veřejné události BILRESA zůstávají ve všech režimech plně rozpoznané.",
             "transition": "Větší dávky kroků se plynule provedou až za tuto dobu podle velikosti dávky. Hodnota 0 vypne vyhlazení dávek.",
             "min_brightness_transition": "Nejkratší přechod při změně jasu kolečkem, i o jeden krok. Při 0 s se jeden krok provede ihned.",
+            "color_press_transition": "Doba přechodu pro Další barvu a Adaptivní bílou. Při 0 s se barva změní ihned.",
             "step_curve": "Pokud vám rychlé otáčení skáče, hlavně u spodního konce rozsahu, přepněte na percepční a zkuste to znovu. Ponechte lineární, pokud si lampa stmívání vyrovnává sama — korigovat dvakrát je horší než nekorigovat vůbec."
           }
         }

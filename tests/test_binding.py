@@ -26,6 +26,7 @@ from custom_components.ikea_bilresa.const import (
     CONF_BUTTON_RESPONSE,
     CONF_CHANNEL,
     CONF_CLICK_TARGET,
+    CONF_COLOR_PRESS_TRANSITION,
     CONF_DOUBLE_ACTION,
     CONF_DOUBLE_TARGET,
     CONF_ENDPOINT,
@@ -455,9 +456,12 @@ def test_missing_response_policy_preserves_completion_aware_behavior(
     binding._single_press.assert_called_once()
 
 
-@pytest.mark.parametrize(("elevation", "kelvin"), [(-10, 2700), (13, 3600), (35, 4500)])
+@pytest.mark.parametrize(
+    ("elevation", "kelvin", "transition"),
+    [(-10, 2700, 0.0), (13, 3600, 1.0), (35, 4500, 0.6)],
+)
 def test_adaptive_white_keeps_brightness_and_unlit_members(
-    monkeypatch, elevation, kelvin
+    monkeypatch, elevation, kelvin, transition
 ) -> None:
     binding, _, _ = _binding(
         monkeypatch,
@@ -465,6 +469,7 @@ def test_adaptive_white_keeps_brightness_and_unlit_members(
             CONF_TRIPLE_ACTION: TRIPLE_ADAPTIVE_WHITE,
             CONF_TRIPLE_TARGET: "switch.old",
             CONF_TARGET: "light.group",
+            CONF_COLOR_PRESS_TRANSITION: transition,
         },
     )
     binding._single_press = Mock()
@@ -495,7 +500,7 @@ def test_adaptive_white_keeps_brightness_and_unlit_members(
         {
             "entity_id": ["light.lit"],
             "color_temp_kelvin": kelvin,
-            "transition": 1,
+            "transition": transition,
         },
         blocking=False,
     )
@@ -529,6 +534,8 @@ def test_double_press_advances_rotation_group_without_changing_brightness(
 
     binding._handle_raw_button("short_release")
     binding._handle_action(double_press)
+    # The light is still crossing 0° on its way from 355° to 5.8°.
+    state.attributes["hs_color"] = (2.0, 70.0)
     binding._handle_action(double_press)
     # A colour change from elsewhere supersedes our queued hue.
     state.attributes["hs_color"] = (180.0, 45.0)
@@ -540,7 +547,7 @@ def test_double_press_advances_rotation_group_without_changing_brightness(
         {
             "entity_id": "light.living_room_group",
             "hs_color": [hue, saturation],
-            "transition": 0.0,
+            "transition": 1.0,
         }
         for hue, saturation in [(5.8, 70.0), (16.6, 70.0), (190.8, 45.0)]
     ]

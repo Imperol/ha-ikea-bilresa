@@ -1,5 +1,24 @@
 # Project status and agent handoff
 
+## Fork feature: Color fade for button actions (2026-11-28)
+
+Version `0.6.1+nextcolor.4` adds **Color fade** to the wheel binding editor.
+It applies the same configurable fade to **Next color** and **Adaptive
+white**. Both actions default to one second. Rapid double presses continue
+from the requested hue if a light reports an intermediate color mid-fade.
+
+- `.venv/bin/python -m pytest -q` passed all 507 tests with localhost access.
+- `node --check custom_components/ikea_bilresa/frontend/ikea_bilresa_panel.js`
+  passed. `node --test tests/panel_frontend.test.mjs tests/iconset_frontend.test.mjs`
+  passed all 48 tests.
+- Ruff formatting and lint, `.venv/bin/python -m compileall -q custom_components tests`,
+  manifest and translation JSON parsing, and `git diff --check` passed.
+  Mypy reported the same two baseline errors.
+- Hosted CI, deployment, and physical checks are pending.
+
+After deployment approval, verify **Color fade** on Channel 1 and test a
+double press followed by a triple press on the Hue group.
+
 ## Fork feature: Adaptive white on triple press (2026-11-28)
 
 Version `0.6.1+nextcolor.3` adds **Adaptive white** to the wheel's triple-press

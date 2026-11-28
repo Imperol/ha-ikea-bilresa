@@ -169,6 +169,7 @@ CONF_MIN_BRIGHTNESS = "min_brightness"
 CONF_MAX_BRIGHTNESS = "max_brightness"
 CONF_TRANSITION = "transition"
 CONF_MIN_BRIGHTNESS_TRANSITION = "min_brightness_transition"
+CONF_COLOR_PRESS_TRANSITION = "color_press_transition"
 CONF_CLICK_ACTION = "click_action"
 CONF_BUTTON_RESPONSE = "button_response"
 CONF_CLICK_TARGET = "click_target"
@@ -234,6 +235,7 @@ DEFAULT_ACCELERATION = 0
 DEFAULT_MIN_BRIGHTNESS = 1
 DEFAULT_MAX_BRIGHTNESS = 100
 DEFAULT_TRANSITION = 1.0
+DEFAULT_COLOR_PRESS_TRANSITION = 1.0
 DEFAULT_CLICK_ACTION = "toggle"
 
 # When the configured single-press action runs.  Missing values intentionally

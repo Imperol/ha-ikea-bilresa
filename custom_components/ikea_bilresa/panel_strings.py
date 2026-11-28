@@ -324,6 +324,11 @@ STRINGS: dict[str, dict[str, str]] = {
         "action_toggle": "Toggle",
         "action_next_color": "Next color",
         "action_adaptive_white": "Adaptive white",
+        "field_color_press_transition": "Color fade",
+        "field_color_press_transition_help": (
+            "Fade duration for Next color and Adaptive white. "
+            "At 0 s the color changes immediately."
+        ),
         "action_turn_on": "Turn on",
         "action_turn_off": "Turn off",
         "action_none": "No action",
@@ -765,6 +770,11 @@ STRINGS: dict[str, dict[str, str]] = {
         "action_toggle": "Přepnout",
         "action_next_color": "Další barva",
         "action_adaptive_white": "Adaptivní bílá",
+        "field_color_press_transition": "Přechod barvy",
+        "field_color_press_transition_help": (
+            "Doba přechodu pro Další barvu a Adaptivní bílou. "
+            "Při 0 s se barva změní ihned."
+        ),
         "action_turn_on": "Zapnout",
         "action_turn_off": "Vypnout",
         "action_none": "Bez akce",
